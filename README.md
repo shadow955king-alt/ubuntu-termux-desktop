@@ -25,11 +25,7 @@ Built on top of `proot-distro` and **Termux:X11**, it delivers a responsive **GN
 
 ## Screenshots
 
-> *(Screenshots coming soon — upload your screenshots to `assets/` and link them below!)*
-
-| Desktop View | Apps & Launcher |
-| :---: | :---: |
-| `assets/screenshot-1.png` | `assets/screenshot-2.png` |
+![Ubuntu Desktop on Android](assets/desktop_screenshot.jpg)
 
 ---
 
