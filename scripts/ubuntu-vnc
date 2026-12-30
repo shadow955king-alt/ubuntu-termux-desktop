@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -u
+
+TERMUX_PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+
+if command -v pulseaudio >/dev/null 2>&1; then
+  pulseaudio --start --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 >/dev/null 2>&1 || true
+fi
+
+BIND_ARGS=()
+if [ -d "$HOME/projects" ]; then
+  BIND_ARGS+=(-b "$HOME/projects:/home/ubuntu/projects")
+fi
+
+exec proot-distro login ubuntu-desktop \
+  --isolated \
+  --user ubuntu \
+  "${BIND_ARGS[@]}" \
+  -e "PULSE_SERVER=127.0.0.1" \
+  -- /usr/local/bin/start-vnc "$@"

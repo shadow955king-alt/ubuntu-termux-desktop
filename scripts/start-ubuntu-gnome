@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -u
+unset DBUS_SESSION_BUS_ADDRESS
+
+TERMUX_PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+TERMUX_TMP="${TMPDIR:-$TERMUX_PREFIX/tmp}"
+
+if command -v pulseaudio >/dev/null 2>&1; then
+  pulseaudio --start --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 >/dev/null 2>&1 || true
+fi
+
+# Clean stale X11 lock/socket if no Termux:X11 server is running
+if ! pgrep -f "termux-x11|com.termux.x11|CmdEntryPoint" >/dev/null 2>&1; then
+  rm -f "$TERMUX_TMP/.X0-lock" "$TERMUX_TMP/.X11-unix/X0" 2>/dev/null || true
+fi
+
+mkdir -p "$TERMUX_TMP/.X11-unix" 2>/dev/null || true
+
+# Start Termux:X11 automatically if :0 is not already running
+if [ -z "${TERMUX_X11_STARTED:-}" ]; then
+  if [ ! -S "$TERMUX_TMP/.X11-unix/X0" ]; then
+    if ! command -v termux-x11 >/dev/null 2>&1; then
+      echo "Error: termux-x11 is not installed. Run: bash install.sh" >&2
+      exit 1
+    fi
+    export TERMUX_X11_STARTED=1
+    exec termux-x11 :0 -ac -xstartup "$0"
+  fi
+fi
+
+BIND_ARGS=()
+if [ -d "$HOME/projects" ]; then
+  BIND_ARGS+=(-b "$HOME/projects:/home/ubuntu/projects")
+fi
+
+exec proot-distro login ubuntu-desktop \
+  --isolated \
+  --shared-x11 \
+  --user ubuntu \
+  "${BIND_ARGS[@]}" \
+  -e "DISPLAY=${DISPLAY:-:0}" \
+  -e "PULSE_SERVER=127.0.0.1" \
+  -- /usr/local/bin/start-ubuntu-gnome-session
