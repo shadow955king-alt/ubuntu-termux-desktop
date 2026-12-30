@@ -7,6 +7,7 @@ TERMUX_TMP="${TMPDIR:-$TERMUX_PREFIX/tmp}"
 
 if command -v pulseaudio >/dev/null 2>&1; then
   pulseaudio --start --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 >/dev/null 2>&1 || true
+  pactl unload-module module-suspend-on-idle >/dev/null 2>&1 || true
 fi
 
 # Clean stale X11 lock/socket if no Termux:X11 server is running
