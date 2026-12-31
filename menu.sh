@@ -48,6 +48,8 @@ while true; do
       echo -e "\n${BLUE}Starting VNC Server on :1 (127.0.0.1:5901)...${NC}"
       read -rp "Resolution [default 1280x720]: " vnc_res
       vnc_res="${vnc_res:-1280x720}"
+      echo -e "${BLUE}Connect VNC Viewer to 127.0.0.1:5901 (Password: 123456)${NC}"
+      echo -e "${YELLOW}Keep this running. Press Ctrl+C here to stop VNC.${NC}\n"
       if command -v ubuntu-vnc >/dev/null 2>&1; then
         ubuntu-vnc "$vnc_res"
       elif [ -x "$HOME/.local/bin/ubuntu-vnc" ]; then
@@ -55,7 +57,6 @@ while true; do
       else
         echo -e "${RED}VNC launcher not found. Please run: bash install.sh${NC}"
       fi
-      echo -e "${BLUE}Connect VNC Viewer to 127.0.0.1:5901 (Password: 123456)${NC}"
       read -rp "Press Enter to return to menu..." _
       ;;
     3)

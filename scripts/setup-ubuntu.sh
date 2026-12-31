@@ -37,7 +37,7 @@ chmod +x /home/ubuntu/.vnc/xstartup
 cat > /usr/local/bin/start-vnc <<'EOF'
 #!/usr/bin/env bash
 vncserver -kill :1 >/dev/null 2>&1 || true
-exec vncserver :1 -geometry "${1:-1280x720}" -depth 24 -localhost no
+exec vncserver :1 -fg -geometry "${1:-1280x720}" -depth 24 -localhost no
 EOF
 chmod +x /usr/local/bin/start-vnc
 
